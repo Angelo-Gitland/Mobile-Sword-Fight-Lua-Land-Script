@@ -1,0 +1,192 @@
+# Mlocal Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/bloodball/-back-ups-for-libs/main/wizard"))()
+local Window = Library:NewWindow("Mobile Sword Fight")
+local Section = Window:NewSection("Actions")
+
+Section:CreateButton("Kill Reach", function()
+    local Players = game:GetService("Players")
+    local RunService = game:GetService("RunService")
+    local L_Player = Players.LocalPlayer
+    local originalCFrame = nil
+    local isAttached = false
+    local DISTANCE_LIMIT = 9
+    local function getChar() return L_Player.Character end
+    local function getRoot() return getChar() and getChar():FindFirstChild("HumanoidRootPart") end
+    local function getHum() return getChar() and getChar():FindFirstChild("Humanoid") end
+    local function hasTool() return getChar() and getChar():FindFirstChildOfClass("Tool") ~= nil end
+    local function returnToNormal()
+        local root = getRoot()
+        local hum = getHum()
+        if root then
+            root.Anchored = false
+            if originalCFrame then
+                root.CFrame = root.CFrame:Lerp(originalCFrame, 0.5)
+                task.wait(0.05)
+                root.CFrame = originalCFrame
+            end
+            if hum then hum.PlatformStand = false end
+        end
+        isAttached = false
+        originalCFrame = nil
+    end
+    local function findTarget()
+        local char = getChar()
+        if not char or not getRoot() then return nil end
+        local target = nil
+        local lastDist = DISTANCE_LIMIT
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= L_Player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                local hum = p.Character:FindFirstChild("Humanoid")
+                local dist = (getRoot().Position - p.Character.HumanoidRootPart.Position).Magnitude
+                if dist <= lastDist and dist > 1.5 and hum and hum.Health > 0 then
+                    target = p
+                    lastDist = dist
+                end
+            end
+        end
+        return target
+    end
+    RunService.Heartbeat:Connect(function()
+        local root = getRoot()
+        local hum = getHum()
+        if not root or not hum then return end
+        if hasTool() then
+            local target = findTarget()
+            if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+                local targetHRP = target.Character.HumanoidRootPart
+                local targetHum = target.Character:FindFirstChild("Humanoid")
+                if not isAttached then
+                    originalCFrame = root.CFrame
+                    isAttached = true
+                end
+                if targetHum.Health <= 0 then
+                    returnToNormal()
+                    return
+                end
+                hum.PlatformStand = true
+                local targetPos = targetHRP.CFrame * CFrame.new(0, -3.2, 0)
+                local faceUpRotation = CFrame.Angles(math.rad(90), 0, 0)
+                local finalCFrame = targetPos * faceUpRotation
+                root.CFrame = root.CFrame:Lerp(finalCFrame, 0.8)
+                task.delay(0.03, function()
+                    if isAttached and root then
+                        root.Anchored = true
+                    end
+                end)
+            else
+                if isAttached then returnToNormal() end
+            end
+        else
+            if isAttached then returnToNormal() end
+        end
+    end)
+end)
+
+Section:CreateButton("Secret 1", function()
+    local player = game.Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local root = character:WaitForChild("HumanoidRootPart")
+    local targetCFrame = CFrame.new(2405.32886, 215.5, -844.181519, 1, 0, 0, 0, 1, 0, 0, 0, 1)
+    root.Velocity = Vector3.zero
+    root.CFrame = targetCFrame
+end)
+
+Section:CreateButton("Secret 2", function()
+    local Players = game:GetService("Players")
+    local RunService = game:GetService("RunService")
+    local L_Player = Players.LocalPlayer
+    local TARGET_POS = Vector3.new(394.286499, 210.5, 674.838989)
+    local function getRoot()
+        return L_Player.Character and L_Player.Character:FindFirstChild("HumanoidRootPart")
+    end
+    local function undetectableTeleport(targetPos)
+        local char = L_Player.Character
+        local root = getRoot()
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if not root or not hum then return end
+        local startPos = root.Position
+        local distance = (startPos - targetPos).Magnitude
+        local speed = 8
+        local steps = math.ceil(distance / speed)
+        local noclip = RunService.Stepped:Connect(function()
+            for _, part in pairs(char:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanCollide = false
+                end
+            end
+        end)
+        local bv = Instance.new("BodyVelocity")
+        bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        bv.Velocity = Vector3.new(0,0,0)
+        bv.Parent = root
+        for i = 1, steps do
+            if not getRoot() then break end
+            local nextPos = startPos:Lerp(targetPos, i/steps)
+            root.CFrame = CFrame.new(nextPos)
+            task.wait()
+        end
+        root.CFrame = CFrame.new(targetPos)
+        task.wait(0.1)
+        noclip:Disconnect()
+        bv:Destroy()
+        for _, part in pairs(char:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = true
+            end
+        end
+    end
+    task.spawn(function()
+        undetectableTeleport(TARGET_POS)
+    end)
+end)
+
+Section:CreateButton("Get All Swords", function()
+    local Players = game:GetService("Players")
+    local RunService = game:GetService("RunService")
+    local L_Player = Players.LocalPlayer
+    local POS_A = CFrame.new(258.5, -16.4, 228.5, 0, 0, -1, 0, 1, 0, 1, 0, 0)
+    local POS_B = CFrame.new(-250.5, -16.4, 228.5, -1, 0, 0, 0, 1, 0, 0, 0, -1)
+    local function getRoot()
+        return L_Player.Character and L_Player.Character:FindFirstChild("HumanoidRootPart")
+    end
+    local function smoothTeleport(targetCFrame)
+        local root = getRoot()
+        if not root then return end
+        local startCFrame = root.CFrame
+        local distance = (startCFrame.Position - targetCFrame.Position).Magnitude
+        local steps = math.floor(distance / 15)
+        if steps < 10 then steps = 10 end
+        for i = 1, steps do
+            if not getRoot() then break end
+            root.CFrame = startCFrame:Lerp(targetCFrame, i/steps)
+            RunService.Heartbeat:Wait()
+        end
+        root.CFrame = targetCFrame
+        task.wait(0.5)
+    end
+    local function executeSequence()
+        local root = getRoot()
+        if not root then return end
+        local originalPos = root.CFrame
+        smoothTeleport(POS_A)
+        task.wait(1)
+        smoothTeleport(POS_B)
+        task.wait(1)
+        smoothTeleport(originalPos)
+    end
+    executeSequence()
+end)
+
+Section:CreateButton("Join Discord", function()
+    local text = "discord.gg/aZHu9dTtYT"
+    pcall(function() setclipboard(text) end)
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = "Lua Land",
+            Text = "Copied To Clipboard!"
+        })
+    end)
+end)
+
+Section:CreateButton("Made By: LLH Lua Land", function()
+    print("This script was created by LLH Lua Land!")
+end)obile-Sword-Fight-Lua-Land-Script
